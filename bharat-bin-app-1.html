@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bharat Bin App</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --saffron: #FF6B00;
+    --saffron-light: #FF8C38;
+    --green: #128807;
+    --green-light: #1aaf08;
+    --blue: #000080;
+    --white: #FFFFFF;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #7B8194;
+    --border: #E8EAF0;
+    --danger: #E53935;
+    --warn: #FF9800;
+    --safe: #43A047;
+  }
+
+  body {
+    background: #C8C8C8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 30px 10px;
+    font-family: 'Poppins', sans-serif;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* PHONE FRAME */
+  .phone {
+    width: 375px;
+    min-height: 812px;
+    background: var(--bg);
+    border-radius: 44px;
+    box-shadow: 0 0 0 12px #1a1a1a, 0 0 0 14px #333, 0 40px 80px rgba(0,0,0,0.4);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .phone-label {
+    text-align: center;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--saffron);
+    padding: 12px 24px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+  }
+
+  /* SCREEN */
+  .screen { display: none; flex-direction: column; height: calc(100% - 44px); overflow-y: auto; }
+  .screen.active { display: flex; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* ── SPLASH ── */
+  #splash {
+    background: linear-gradient(160deg, #FF6B00 0%, #FF3D00 40%, #000080 100%);
+    justify-content: center;
+    align-items: center;
+    min-height: 768px;
+  }
+  .splash-inner { text-align: center; color: white; padding: 40px 24px; }
+  .splash-logo {
+    width: 110px; height: 110px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 32px;
+    margin: 0 auto 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .tricolor-bar { display: flex; height: 5px; border-radius: 3px; overflow: hidden; margin: 0 auto 28px; width: 80px; }
+  .tricolor-bar span:nth-child(1) { background: #FF6B00; flex: 1; }
+  .tricolor-bar span:nth-child(2) { background: #FFFFFF; flex: 1; }
+  .tricolor-bar span:nth-child(3) { background: #128807; flex: 1; }
+  .splash-title { font-size: 40px; font-weight: 800; letter-spacing: -0.5px; }
+  .splash-hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 20px; opacity: 0.85; margin: 4px 0 8px; }
+  .splash-sub { font-size: 14px; opacity: 0.75; margin-bottom: 56px; letter-spacing: 0.03em; }
+  .btn-primary {
+    background: white; color: var(--saffron);
+    border: none; border-radius: 16px;
+    padding: 16px 48px; font-size: 16px; font-weight: 700;
+    cursor: pointer; width: 100%; max-width: 280px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-ghost {
+    background: transparent; color: white;
+    border: 2px solid rgba(255,255,255,0.5); border-radius: 16px;
+    padding: 14px 48px; font-size: 15px; font-weight: 600;
+    cursor: pointer; width: 100%; max-width: 280px; margin-top: 12px;
+    transition: border-color 0.15s;
+  }
+  .splash-btns { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  /* ── HOME ── */
+  #home { background: var(--bg); }
+  .top-bar {
+    background: var(--saffron);
+    padding: 16px 20px 20px;
+    border-radius: 0 0 28px 28px;
+  }
+  .top-bar-row { display: flex; justify-content: space-between; align-items: center; }
+  .greeting { color: rgba(255,255,255,0.85); font-size: 13px; }
+  .username { color: white; font-size: 18px; font-weight: 700; }
+  .notif-btn {
+    width: 40px; height: 40px; background: rgba(255,255,255,0.2);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer; border: none; position: relative;
+  }
+  .notif-dot {
+    width: 10px; height: 10px; background: #FF3D00;
+    border-radius: 50%; position: absolute; top: 6px; right: 6px;
+    border: 2px solid var(--saffron);
+  }
+  .stats-row {
+    display: flex; gap: 10px; margin-top: 16px;
+  }
+  .stat-pill {
+    flex: 1; background: rgba(255,255,255,0.18);
+    border-radius: 14px; padding: 10px 12px;
+    color: white; text-align: center;
+    backdrop-filter: blur(4px);
+  }
+  .stat-pill .val { font-size: 20px; font-weight: 800; }
+  .stat-pill .lbl { font-size: 10px; opacity: 0.8; margin-top: 1px; }
+
+  .home-content { padding: 20px 16px; flex: 1; }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+
+  /* FILL CARD */
+  .fill-card {
+    background: var(--card); border-radius: 20px;
+    padding: 20px; margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .fill-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .bin-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .bin-loc { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+  .fill-badge {
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 13px; font-weight: 700;
+  }
+  .fill-badge.warn { background: #FFF3E0; color: #E65100; }
+  .fill-badge.safe { background: #E8F5E9; color: #2E7D32; }
+  .fill-badge.danger { background: #FFEBEE; color: #C62828; }
+
+  .fill-visual { display: flex; align-items: flex-end; gap: 16px; }
+  .bin-graphic {
+    width: 56px; height: 72px; position: relative; flex-shrink: 0;
+  }
+  .bin-body {
+    width: 48px; height: 60px; background: #E8EAF0;
+    border-radius: 6px 6px 10px 10px; position: absolute; bottom: 0; left: 4px;
+    overflow: hidden; border: 2px solid #ccc;
+  }
+  .bin-fill {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    border-radius: 0 0 8px 8px; transition: height 0.5s ease;
+  }
+  .bin-fill.green { background: linear-gradient(to top, #43A047, #66BB6A); }
+  .bin-fill.orange { background: linear-gradient(to top, #FB8C00, #FFA726); }
+  .bin-fill.red { background: linear-gradient(to top, #E53935, #EF5350); }
+  .bin-lid {
+    width: 56px; height: 10px; background: #90A4AE;
+    border-radius: 4px; position: absolute; top: 0; left: 0;
+  }
+  .bin-handle {
+    width: 20px; height: 8px; background: #78909C;
+    border-radius: 4px; position: absolute; top: -6px; left: 18px;
+  }
+
+  .fill-info { flex: 1; }
+  .fill-bar-wrap { background: #F0F0F0; border-radius: 8px; height: 10px; margin-bottom: 8px; overflow: hidden; }
+  .fill-bar { height: 100%; border-radius: 8px; transition: width 0.5s; }
+  .fill-bar.green { background: linear-gradient(to right, #43A047, #66BB6A); }
+  .fill-bar.orange { background: linear-gradient(to right, #FB8C00, #FFA726); }
+  .fill-bar.red { background: linear-gradient(to right, #E53935, #EF5350); }
+  .fill-pct { font-size: 28px; font-weight: 800; color: var(--text); }
+  .fill-pct span { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .fill-meta { display: flex; gap: 16px; margin-top: 6px; }
+  .fill-meta-item { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+
+  /* QUICK ACTIONS */
+  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .quick-item { text-align: center; cursor: pointer; }
+  .quick-icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 6px;
+  }
+  .quick-icon.orange { background: #FFF3E0; }
+  .quick-icon.green { background: #E8F5E9; }
+  .quick-icon.blue { background: #E3F2FD; }
+  .quick-icon.purple { background: #F3E5F5; }
+  .quick-label { font-size: 10px; font-weight: 600; color: var(--text); line-height: 1.2; }
+
+  /* ALERT CARD */
+  .alert-card {
+    background: linear-gradient(135deg, #FFF3E0, #FFF8E1);
+    border: 1.5px solid #FFB74D; border-radius: 16px;
+    padding: 14px 16px; display: flex; gap: 12px; align-items: center;
+    margin-bottom: 16px; cursor: pointer;
+  }
+  .alert-icon { font-size: 28px; flex-shrink: 0; }
+  .alert-title { font-size: 13px; font-weight: 700; color: #E65100; }
+  .alert-sub { font-size: 11px; color: #BF360C; margin-top: 2px; }
+  .alert-arrow { margin-left: auto; color: #E65100; font-size: 18px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: white; border-top: 1px solid var(--border);
+    display: flex; padding: 10px 0 20px;
+    position: sticky; bottom: 0;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; cursor: pointer;
+    padding: 4px 0; border: none; background: none;
+  }
+  .nav-icon { font-size: 22px; }
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--muted); }
+  .nav-item.active .nav-label { color: var(--saffron); }
+  .nav-item.active .nav-icon { filter: none; }
+
+  /* ── MAP SCREEN ── */
+  #map-screen { background: var(--bg); }
+  .map-header {
+    background: var(--saffron); padding: 16px 20px 20px;
+    border-radius: 0 0 28px 28px;
+  }
+  .map-header h2 { color: white; font-size: 20px; font-weight: 700; }
+  .map-header p { color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 3px; }
+  .map-placeholder {
+    margin: 16px; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    position: relative; height: 260px; background: #E8F0FE;
+  }
+  .map-grid {
+    width: 100%; height: 100%;
+    background: 
+      linear-gradient(rgba(180,200,255,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180,200,255,0.3) 1px, transparent 1px);
+    background-size: 30px 30px;
+    background-color: #dce8f0;
+  }
+  .map-road-h {
+    position: absolute; background: rgba(255,255,255,0.8);
+    left: 0; right: 0; height: 18px;
+  }
+  .map-road-v {
+    position: absolute; background: rgba(255,255,255,0.8);
+    top: 0; bottom: 0; width: 18px;
+  }
+  .map-pin {
+    position: absolute; text-align: center; cursor: pointer;
+    transform: translate(-50%, -100%);
+  }
+  .map-pin .pin-icon {
+    width: 36px; height: 36px; border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg); display: flex; align-items: center;
+    justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .map-pin .pin-icon span { transform: rotate(45deg); font-size: 16px; }
+  .map-pin.red .pin-icon { background: var(--danger); }
+  .map-pin.orange .pin-icon { background: var(--warn); }
+  .map-pin.green .pin-icon { background: var(--safe); }
+  .map-pin-label {
+    background: white; border-radius: 8px; padding: 2px 8px;
+    font-size: 10px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    margin-top: 2px; white-space: nowrap;
+  }
+  .map-you {
+    position: absolute; width: 18px; height: 18px;
+    background: #2196F3; border-radius: 50%; border: 3px solid white;
+    box-shadow: 0 0 0 5px rgba(33,150,243,0.25);
+  }
+  .map-legend {
+    margin: 0 16px 12px; display: flex; gap: 12px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .bin-list { padding: 0 16px 16px; }
+  .bin-list-item {
+    background: white; border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer;
+  }
+  .bin-list-icon { font-size: 28px; }
+  .bin-list-info { flex: 1; }
+  .bin-list-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .bin-list-loc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .bin-list-right { text-align: right; }
+  .bin-list-pct { font-size: 18px; font-weight: 800; }
+  .bin-list-pct.red { color: var(--danger); }
+  .bin-list-pct.orange { color: var(--warn); }
+  .bin-list-pct.green { color: var(--safe); }
+  .bin-list-dist { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* ── ALERTS SCREEN ── */
+  #alerts-screen { background: var(--bg); }
+  .alerts-header {
+    background: var(--saffron); padding: 16px 20px 20px;
+    border-radius: 0 0 28px 28px;
+  }
+  .alerts-header h2 { color: white; font-size: 20px; font-weight: 700; }
+  .alerts-content { padding: 16px; flex: 1; }
+  .notif-item {
+    background: white; border-radius: 16px; padding: 14px 16px;
+    display: flex; gap: 12px; margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative;
+  }
+  .notif-item.unread { border-left: 3px solid var(--saffron); }
+  .notif-item-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .notif-item-icon.red { background: #FFEBEE; }
+  .notif-item-icon.orange { background: #FFF3E0; }
+  .notif-item-icon.green { background: #E8F5E9; }
+  .notif-item-icon.blue { background: #E3F2FD; }
+  .notif-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .notif-body { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .notif-time { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .unread-dot {
+    width: 8px; height: 8px; background: var(--saffron);
+    border-radius: 50%; position: absolute; top: 14px; right: 14px;
+  }
+
+  /* ── PROFILE ── */
+  #profile-screen { background: var(--bg); }
+  .profile-header {
+    background: linear-gradient(135deg, var(--saffron), #FF3D00);
+    padding: 30px 20px 50px; text-align: center;
+    border-radius: 0 0 40px 40px;
+  }
+  .avatar {
+    width: 80px; height: 80px; background: white;
+    border-radius: 50%; margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .profile-name { color: white; font-size: 20px; font-weight: 700; }
+  .profile-role { color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 3px; }
+  .profile-content { padding: 16px; flex: 1; }
+  .profile-stats {
+    background: white; border-radius: 20px; padding: 16px;
+    display: flex; margin-bottom: 20px; margin-top: -24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1); gap: 0;
+  }
+  .profile-stat { flex: 1; text-align: center; }
+  .profile-stat + .profile-stat { border-left: 1px solid var(--border); }
+  .profile-stat .val { font-size: 22px; font-weight: 800; color: var(--saffron); }
+  .profile-stat .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .menu-item {
+    background: white; border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .menu-item-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .menu-item-icon.orange { background: #FFF3E0; }
+  .menu-item-icon.green { background: #E8F5E9; }
+  .menu-item-icon.blue { background: #E3F2FD; }
+  .menu-item-icon.red { background: #FFEBEE; }
+  .menu-item-text { flex: 1; }
+  .menu-item-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .menu-item-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .menu-arrow { color: var(--muted); font-size: 18px; }
+
+  /* NOTIFICATION POPUP */
+  .notif-popup {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+    background: #1A1A2E; color: white; border-radius: 16px;
+    padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3); z-index: 999;
+    width: 340px; animation: slideDown 0.3s ease;
+    display: none;
+  }
+  .notif-popup.show { display: flex; }
+  @keyframes slideDown { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+  .notif-popup-icon { font-size: 28px; }
+  .notif-popup-title { font-size: 13px; font-weight: 700; }
+  .notif-popup-sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .notif-popup-close { margin-left: auto; font-size: 18px; cursor: pointer; opacity: 0.6; }
+
+  .fw { width: 100%; }
+</style>
+</head>
+<body>
+
+<div>
+  <div class="phone-label">SPLASH / LOGIN</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>🔋 📶</span>
+    </div>
+    <div id="splash" class="screen active">
+      <div class="splash-inner">
+        <div class="splash-logo">🗑️</div>
+        <div class="tricolor-bar"><span></span><span></span><span></span></div>
+        <div class="splash-title">Bharat Bin</div>
+        <div class="splash-hindi">भारत बिन</div>
+        <div class="splash-sub">Smart Waste Management for a Cleaner India</div>
+        <div class="splash-btns">
+          <button class="btn-primary" onclick="goTo('home')">Get Started →</button>
+          <button class="btn-ghost" onclick="goTo('home')">Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="phone-label">HOME DASHBOARD</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>🔋 📶</span>
+    </div>
+    <div id="home" class="screen active">
+      <div class="top-bar">
+        <div class="top-bar-row">
+          <div>
+            <div class="greeting">Good Morning 🙏</div>
+            <div class="username">Rajesh Kumar</div>
+          </div>
+          <button class="notif-btn" onclick="showNotif()">🔔<div class="notif-dot"></div></button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-pill"><div class="val">12</div><div class="lbl">Total Bins</div></div>
+          <div class="stat-pill"><div class="val">3</div><div class="lbl">Need Emptying</div></div>
+          <div class="stat-pill"><div class="val">78%</div><div class="lbl">Avg Fill</div></div>
+        </div>
+      </div>
+
+      <div class="home-content">
+        <div class="alert-card" onclick="showNotif()">
+          <div class="alert-icon">⚠️</div>
+          <div>
+            <div class="alert-title">3 Bins Need Attention!</div>
+            <div class="alert-sub">Sector 5, MG Road & Gandhi Chowk exceeded 75%</div>
+          </div>
+          <div class="alert-arrow">›</div>
+        </div>
+
+        <div class="section-title">Quick Actions</div>
+        <div class="quick-grid">
+          <div class="quick-item">
+            <div class="quick-icon orange">🗺️</div>
+            <div class="quick-label">Live Map</div>
+          </div>
+          <div class="quick-item">
+            <div class="quick-icon green">📊</div>
+            <div class="quick-label">Fill Report</div>
+          </div>
+          <div class="quick-item">
+            <div class="quick-icon blue">🚛</div>
+            <div class="quick-label">Schedule</div>
+          </div>
+          <div class="quick-item">
+            <div class="quick-icon purple">📞</div>
+            <div class="quick-label">Contact</div>
+          </div>
+        </div>
+
+        <div class="section-title">Dustbin Status</div>
+
+        <!-- BIN 1 - 87% CRITICAL -->
+        <div class="fill-card">
+          <div class="fill-card-header">
+            <div>
+              <div class="bin-name">Bin #BB-005</div>
+              <div class="bin-loc">📍 Sector 5, Main Market</div>
+            </div>
+            <div class="fill-badge danger">⚠️ Critical</div>
+          </div>
+          <div class="fill-visual">
+            <div class="bin-graphic">
+              <div class="bin-handle"></div>
+              <div class="bin-lid"></div>
+              <div class="bin-body"><div class="bin-fill red" style="height:87%"></div></div>
+            </div>
+            <div class="fill-info">
+              <div class="fill-bar-wrap"><div class="fill-bar red" style="width:87%"></div></div>
+              <div class="fill-pct">87% <span>full</span></div>
+              <div class="fill-meta">
+                <div class="fill-meta-item">📡 Live</div>
+                <div class="fill-meta-item">🕐 2 min ago</div>
+                <div class="fill-meta-item">📍 0.3 km</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BIN 2 - 75% WARNING -->
+        <div class="fill-card">
+          <div class="fill-card-header">
+            <div>
+              <div class="bin-name">Bin #BB-011</div>
+              <div class="bin-loc">📍 MG Road Junction</div>
+            </div>
+            <div class="fill-badge warn">⚡ 75% Alert</div>
+          </div>
+          <div class="fill-visual">
+            <div class="bin-graphic">
+              <div class="bin-handle"></div>
+              <div class="bin-lid"></div>
+              <div class="bin-body"><div class="bin-fill orange" style="height:75%"></div></div>
+            </div>
+            <div class="fill-info">
+              <div class="fill-bar-wrap"><div class="fill-bar orange" style="width:75%"></div></div>
+              <div class="fill-pct">75% <span>full</span></div>
+              <div class="fill-meta">
+                <div class="fill-meta-item">📡 Live</div>
+                <div class="fill-meta-item">🕐 5 min ago</div>
+                <div class="fill-meta-item">📍 1.1 km</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BIN 3 - 34% OK -->
+        <div class="fill-card">
+          <div class="fill-card-header">
+            <div>
+              <div class="bin-name">Bin #BB-003</div>
+              <div class="bin-loc">📍 Gandhi Chowk, West Side</div>
+            </div>
+            <div class="fill-badge safe">✅ Good</div>
+          </div>
+          <div class="fill-visual">
+            <div class="bin-graphic">
+              <div class="bin-handle"></div>
+              <div class="bin-lid"></div>
+              <div class="bin-body"><div class="bin-fill green" style="height:34%"></div></div>
+            </div>
+            <div class="fill-info">
+              <div class="fill-bar-wrap"><div class="fill-bar green" style="width:34%"></div></div>
+              <div class="fill-pct">34% <span>full</span></div>
+              <div class="fill-meta">
+                <div class="fill-meta-item">📡 Live</div>
+                <div class="fill-meta-item">🕐 1 min ago</div>
+                <div class="fill-meta-item">📍 2.4 km</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label" style="color:var(--saffron)">Home</div></button>
+        <button class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></button>
+        <button class="nav-item"><div class="nav-icon">🔔</div><div class="nav-label">Alerts</div></button>
+        <button class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="phone-label">MAP + ALERTS</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>🔋 📶</span>
+    </div>
+    <div id="map-screen" class="screen active">
+      <div class="map-header">
+        <h2>Live GPS Map 🗺️</h2>
+        <p>12 bins tracked · Last sync 1 min ago</p>
+      </div>
+
+      <div style="padding: 16px 16px 8px;">
+        <div class="map-placeholder">
+          <div class="map-grid"></div>
+          <!-- Roads -->
+          <div class="map-road-h" style="top:40%"></div>
+          <div class="map-road-h" style="top:70%"></div>
+          <div class="map-road-v" style="left:30%"></div>
+          <div class="map-road-v" style="left:65%"></div>
+          <!-- Pins -->
+          <div class="map-pin red" style="left:31%;top:41%">
+            <div class="pin-icon"><span>🗑️</span></div>
+            <div class="map-pin-label">87%</div>
+          </div>
+          <div class="map-pin orange" style="left:66%;top:41%">
+            <div class="pin-icon"><span>🗑️</span></div>
+            <div class="map-pin-label">75%</div>
+          </div>
+          <div class="map-pin green" style="left:31%;top:71%">
+            <div class="pin-icon"><span>🗑️</span></div>
+            <div class="map-pin-label">34%</div>
+          </div>
+          <div class="map-pin green" style="left:66%;top:71%">
+            <div class="pin-icon"><span>🗑️</span></div>
+            <div class="map-pin-label">22%</div>
+          </div>
+          <!-- You -->
+          <div class="map-you" style="position:absolute;left:50%;top:55%;"></div>
+        </div>
+      </div>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div> >75% Full</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--warn)"></div> 50-75%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--safe)"></div> &lt;50% OK</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2196F3"></div> You</div>
+      </div>
+
+      <div class="bin-list">
+        <div class="section-title" style="padding: 0 0 4px">Nearby Bins</div>
+        <div class="bin-list-item">
+          <div class="bin-list-icon">🗑️</div>
+          <div class="bin-list-info">
+            <div class="bin-list-name">Bin #BB-005</div>
+            <div class="bin-loc">📍 Sector 5, Main Market</div>
+          </div>
+          <div class="bin-list-right">
+            <div class="bin-list-pct red">87%</div>
+            <div class="bin-list-dist">0.3 km away</div>
+          </div>
+        </div>
+        <div class="bin-list-item">
+          <div class="bin-list-icon">🗑️</div>
+          <div class="bin-list-info">
+            <div class="bin-list-name">Bin #BB-011</div>
+            <div class="bin-loc">📍 MG Road Junction</div>
+          </div>
+          <div class="bin-list-right">
+            <div class="bin-list-pct orange">75%</div>
+            <div class="bin-list-dist">1.1 km away</div>
+          </div>
+        </div>
+        <div class="bin-list-item">
+          <div class="bin-list-icon">🗑️</div>
+          <div class="bin-list-info">
+            <div class="bin-list-name">Bin #BB-003</div>
+            <div class="bin-loc">📍 Gandhi Chowk</div>
+          </div>
+          <div class="bin-list-right">
+            <div class="bin-list-pct green">34%</div>
+            <div class="bin-list-dist">2.4 km away</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+        <button class="nav-item active"><div class="nav-icon">🗺️</div><div class="nav-label" style="color:var(--saffron)">Map</div></button>
+        <button class="nav-item"><div class="nav-icon">🔔</div><div class="nav-label">Alerts</div></button>
+        <button class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="phone-label">NOTIFICATIONS + PROFILE</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>🔋 📶</span>
+    </div>
+    <div id="alerts-screen" class="screen active">
+      <div class="alerts-header">
+        <h2>🔔 Notifications</h2>
+      </div>
+      <div class="alerts-content">
+
+        <div class="notif-item unread">
+          <div class="notif-item-icon red">⚠️</div>
+          <div>
+            <div class="notif-title">Bin #BB-005 is 87% Full!</div>
+            <div class="notif-body">Sector 5 bin is critically full. Immediate collection needed.</div>
+            <div class="notif-time">🕐 Just now · Sensor Alert</div>
+          </div>
+          <div class="unread-dot"></div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="notif-item-icon orange">🚨</div>
+          <div>
+            <div class="notif-title">75% Threshold Reached</div>
+            <div class="notif-body">Bin #BB-011 at MG Road has crossed 75% fill level.</div>
+            <div class="notif-time">🕐 12 min ago · Sensor Alert</div>
+          </div>
+          <div class="unread-dot"></div>
+        </div>
+
+        <div class="notif-item">
+          <div class="notif-item-icon blue">🚛</div>
+          <div>
+            <div class="notif-title">Collection Completed</div>
+            <div class="notif-body">Bin #BB-007 at Railway Station has been emptied.</div>
+            <div class="notif-time">🕐 1 hr ago · Driver Update</div>
+          </div>
+        </div>
+
+        <div class="notif-item">
+          <div class="notif-item-icon green">✅</div>
+          <div>
+            <div class="notif-title">Route Optimized</div>
+            <div class="notif-body">Today's collection route updated for 4 bins in Zone B.</div>
+            <div class="notif-time">🕐 2 hr ago · System</div>
+          </div>
+        </div>
+
+        <div class="notif-item">
+          <div class="notif-item-icon orange">⚡</div>
+          <div>
+            <div class="notif-title">75% Alert — Bin #BB-002</div>
+            <div class="notif-body">Gandhi Chowk bin crossed 75% fill level yesterday.</div>
+            <div class="notif-time">🕐 Yesterday · Sensor Alert</div>
+          </div>
+        </div>
+
+        <div class="notif-item">
+          <div class="notif-item-icon blue">📍</div>
+          <div>
+            <div class="notif-title">GPS Signal Restored</div>
+            <div class="notif-body">Bin #BB-009 location signal reconnected after outage.</div>
+            <div class="notif-time">🕐 Yesterday · GPS Alert</div>
+          </div>
+        </div>
+
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+        <button class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></button>
+        <button class="nav-item active"><div class="nav-icon">🔔</div><div class="nav-label" style="color:var(--saffron)">Alerts</div></button>
+        <button class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Popup -->
+<div class="notif-popup" id="notifPopup">
+  <div class="notif-popup-icon">🗑️</div>
+  <div>
+    <div class="notif-popup-title">⚠️ Bin #BB-005 is 87% Full!</div>
+    <div class="notif-popup-sub">Sector 5 · Immediate collection needed</div>
+  </div>
+  <div class="notif-popup-close" onclick="hideNotif()">✕</div>
+</div>
+
+<script>
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screen)?.classList.add('active');
+}
+function showNotif() {
+  const p = document.getElementById('notifPopup');
+  p.classList.add('show');
+  setTimeout(hideNotif, 4000);
+}
+function hideNotif() {
+  document.getElementById('notifPopup').classList.remove('show');
+}
+</script>
+</body>
+</html>
